@@ -11,6 +11,7 @@ export function TaskList({
   onSelectTimerTask,
   onToggleStatus,
   onDelete,
+  onEdit,
 }: TaskListProps) {
   const groups = groupTasksByLabel(tasks);
   const visible = activeLabel ? groups.filter((group) => group.label === activeLabel) : groups;
@@ -40,6 +41,7 @@ export function TaskList({
                 handleTimer={onSelectTimerTask}
                 onToggleStatus={onToggleStatus}
                 onDelete={onDelete}
+                onEdit={onEdit}
                 {...task}
               />
             ))}

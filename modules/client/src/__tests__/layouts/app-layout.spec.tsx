@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, fireEvent, within, act } from '@testing-library/react';
 import AppLayout from '@/layouts/app';
 import { TaskStatus, type ITask } from '@/types';
 
@@ -21,6 +21,7 @@ let mockStatus = 'idle';
 let mockActiveLabel: string | null = null;
 const mockSelectLabel = jest.fn();
 const mockDeleteTask = jest.fn();
+const mockEditTask = jest.fn().mockResolvedValue(undefined);
 const mockUndoDelete = jest.fn();
 let mockPendingDeletes: { id: string; title: string }[] = [];
 
@@ -33,6 +34,7 @@ jest.mock('@/hooks/useTasks', () => ({
     fetchTasks: jest.fn(),
     selectLabel: mockSelectLabel,
     toggleTaskStatus: jest.fn(),
+    editTask: mockEditTask,
     deleteTask: mockDeleteTask,
     undoDelete: mockUndoDelete,
     pendingDeletes: mockPendingDeletes,
@@ -47,6 +49,24 @@ beforeEach(() => {
   mockDeleteTask.mockClear();
   mockUndoDelete.mockClear();
   mockPendingDeletes = [];
+});
+
+describe('AppLayout edit', () => {
+  it('opens a pre-filled modal from the task title and saves through editTask', async () => {
+    mockTasks = [MOCK_TASK];
+    render(<AppLayout />);
+
+    fireEvent.click(screen.getByRole('button', { name: MOCK_TASK.title }));
+    expect(screen.getByPlaceholderText('Task title')).toHaveValue(MOCK_TASK.title);
+
+    fireEvent.change(screen.getByPlaceholderText('Task title'), { target: { value: 'Renamed' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    });
+
+    expect(mockEditTask).toHaveBeenCalledWith('1', expect.objectContaining({ title: 'Renamed' }));
+    expect(screen.queryByText('Edit task')).not.toBeInTheDocument();
+  });
 });
 
 describe('AppLayout delete', () => {

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Sidebar, TaskList, Timer, TimerTaskCard, UndoToast } from '@/components';
+import { CreateTaskModal, Sidebar, TaskList, Timer, TimerTaskCard, UndoToast } from '@/components';
 import { useTasks } from '@/hooks/useTasks';
 import { labelCounts } from '@/lib/labels';
 import type { ITask } from '@/types';
@@ -12,17 +12,22 @@ export default function AppLayout() {
     fetchTasks,
     selectLabel,
     toggleTaskStatus,
+    editTask,
     deleteTask,
     undoDelete,
     pendingDeletes,
   } = useTasks();
   const [selectedTaskId, setSelectedTaskId] = useState<string | undefined>(undefined);
 
+  const [editingTaskId, setEditingTaskId] = useState<string | undefined>(undefined);
+
   useEffect(() => {
     fetchTasks();
   }, []);
 
   const selectedTask: ITask | undefined = tasks.find((t) => t.id === selectedTaskId);
+
+  const editingTask = tasks.find((t) => t.id === editingTaskId);
 
   function handleSelectTimerTask(taskId: string) {
     setSelectedTaskId((current) => (current === taskId ? undefined : taskId));
@@ -47,6 +52,7 @@ export default function AppLayout() {
             onSelectTimerTask={handleSelectTimerTask}
             onToggleStatus={toggleTaskStatus}
             onDelete={deleteTask}
+            onEdit={setEditingTaskId}
           />
         )}
       </div>
@@ -61,6 +67,15 @@ export default function AppLayout() {
           )}
         </div>
       </div>
+      {editingTask && (
+        <CreateTaskModal
+          key={editingTask.id}
+          open
+          task={editingTask}
+          onClose={() => setEditingTaskId(undefined)}
+          onSubmit={(input) => editTask(editingTask.id!, input)}
+        />
+      )}
       <UndoToast items={pendingDeletes} onUndo={undoDelete} />
     </main>
   );

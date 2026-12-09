@@ -131,6 +131,19 @@ describe('taskUpdateValidator', () => {
     expect(result.value).toEqual({ title: 'Updated' });
   });
 
+  it('accepts null dueDate and priority so they can be cleared', () => {
+    const result = taskUpdateValidator.validate({ dueDate: null, priority: null } as never);
+    expect(result.isValid).toBe(true);
+    expect(result.value).toEqual({ dueDate: null, priority: null });
+  });
+
+  it('accepts a valid priority and rejects an unknown one', () => {
+    expect(taskUpdateValidator.validate({ priority: 'HIGH' }).isValid).toBe(true);
+    const result = taskUpdateValidator.validate({ priority: 'URGENT' } as never);
+    expect(result.isValid).toBe(false);
+    expect(firstMessage(result.errors)).toBe('Priority must be LOW, MEDIUM or HIGH');
+  });
+
   it('rejects an empty payload', () => {
     const result = taskUpdateValidator.validate({});
     expect(result.isValid).toBe(false);

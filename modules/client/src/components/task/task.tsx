@@ -6,19 +6,23 @@ import { labelColor } from '@/lib/labels';
 import { TaskStatus } from '@/types';
 import type { TaskProps } from '@/types';
 
+const PRIORITY_LABEL = { LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High' } as const;
+
 export function Task({
   id,
   title,
   dueDate,
   labels,
+  priority,
   status,
   handleTimer: showTimer,
   onToggleStatus,
   onDelete,
+  onEdit,
 }: TaskProps) {
   const done = status === TaskStatus.DONE;
   const hasLabels = labels !== undefined && labels.length > 0;
-  const hasRight = dueDate || hasLabels || showTimer;
+  const hasRight = dueDate || hasLabels || priority || showTimer;
 
   return (
     <div className="flex items-center gap-3 px-4 py-3 hover:bg-muted/30 transition-colors">
@@ -35,14 +39,27 @@ export function Task({
       >
         {done && <CheckIcon className="h-3 w-3 text-white" />}
       </button>
-      <span
-        className={cn(
-          'flex-1 text-sm font-medium leading-snug truncate min-w-0',
-          done ? 'line-through text-muted-foreground' : 'text-foreground',
-        )}
-      >
-        {title}
-      </span>
+      {onEdit && id ? (
+        <button
+          type="button"
+          onClick={() => onEdit(id)}
+          className={cn(
+            'flex-1 text-left text-sm font-medium leading-snug truncate min-w-0 hover:underline',
+            done ? 'line-through text-muted-foreground' : 'text-foreground',
+          )}
+        >
+          {title}
+        </button>
+      ) : (
+        <span
+          className={cn(
+            'flex-1 text-sm font-medium leading-snug truncate min-w-0',
+            done ? 'line-through text-muted-foreground' : 'text-foreground',
+          )}
+        >
+          {title}
+        </span>
+      )}
       {hasRight && (
         <div className="flex items-center gap-2 shrink-0">
           {hasLabels && (
@@ -53,6 +70,9 @@ export function Task({
                 </Badge>
               ))}
             </div>
+          )}
+          {priority && (
+            <span className="text-xs text-muted-foreground">{PRIORITY_LABEL[priority]}</span>
           )}
           {dueDate && (
             <span className="flex items-center gap-1 text-xs text-destructive">

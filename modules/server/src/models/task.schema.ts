@@ -16,6 +16,10 @@ const taskSchema = new Schema(
     labels: {
       type: [String],
     },
+    priority: {
+      type: String,
+      enum: ['LOW', 'MEDIUM', 'HIGH'],
+    },
     status: {
       type: String,
       enum: ['BACKLOG', 'DONE'],

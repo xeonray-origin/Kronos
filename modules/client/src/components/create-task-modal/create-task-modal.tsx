@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent, type ComponentProps } from 'react';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import {
   Button,
   Dialog,
@@ -15,14 +15,29 @@ import {
   CreateTaskValidator,
   type ValidationError,
 } from '@/utils/validators/create-task.validator';
-import type { CreateTaskInput, CreateTaskModalProps } from '@/types';
+import { TASK_PRIORITIES } from '@/types';
+import type { CreateTaskModalProps, TaskPriority } from '@/types';
 
 const EMPTY_FORM = { title: '', description: '' };
 
-export function CreateTaskModal({ open, onClose, onSubmit }: CreateTaskModalProps) {
-  const [form, setForm] = useState(EMPTY_FORM);
-  const [labels, setLabels] = useState<string[]>([]);
-  const [dueDate, setDueDate] = useState<Date>();
+const PRIORITY_LABEL: Record<TaskPriority, string> = {
+  LOW: 'Low',
+  MEDIUM: 'Medium',
+  HIGH: 'High',
+};
+
+export function CreateTaskModal(props: CreateTaskModalProps) {
+  const { open, onClose, task } = props;
+  const initialForm = task
+    ? { title: task.title, description: task.description ?? '' }
+    : EMPTY_FORM;
+  const initialLabels = task?.labels ?? [];
+  const initialDueDate = task?.dueDate ? parseISO(task.dueDate) : undefined;
+
+  const [form, setForm] = useState(initialForm);
+  const [labels, setLabels] = useState<string[]>(initialLabels);
+  const [dueDate, setDueDate] = useState<Date | undefined>(initialDueDate);
+  const [priority, setPriority] = useState<TaskPriority | undefined>(task?.priority);
   const [errors, setErrors] = useState<ValidationError[]>([]);
   const [submitError, setSubmitError] = useState<string>();
 
@@ -45,20 +60,22 @@ export function CreateTaskModal({ open, onClose, onSubmit }: CreateTaskModalProp
   };
 
   const reset = () => {
-    setForm(EMPTY_FORM);
-    setLabels([]);
-    setDueDate(undefined);
+    setForm(initialForm);
+    setLabels(initialLabels);
+    setDueDate(initialDueDate);
+    setPriority(task?.priority);
     setErrors([]);
     setSubmitError(undefined);
   };
 
   const handleSubmit: NonNullable<ComponentProps<'form'>['onSubmit']> = async (e) => {
     e.preventDefault();
-    const input: CreateTaskInput = {
+    const input = {
       title: form.title.trim(),
       description: form.description.trim() || undefined,
       dueDate: dueDate ? format(dueDate, 'yyyy-MM-dd') : undefined,
       labels: labels.length ? labels : undefined,
+      priority,
     };
 
     const result = CreateTaskValidator.validate(input);
@@ -70,11 +87,21 @@ export function CreateTaskModal({ open, onClose, onSubmit }: CreateTaskModalProp
     setErrors([]);
     setSubmitError(undefined);
     try {
-      await onSubmit(input);
+      if (task) {
+        await props.onSubmit({
+          title: input.title,
+          description: form.description.trim(),
+          dueDate: input.dueDate ?? null,
+          labels,
+          priority: priority ?? null,
+        });
+      } else {
+        await props.onSubmit(input);
+      }
       reset();
       onClose();
     } catch {
-      setSubmitError('Failed to create task. Please try again.');
+      setSubmitError(`Failed to ${task ? 'update' : 'create'} task. Please try again.`);
     }
   };
 
@@ -93,7 +120,7 @@ export function CreateTaskModal({ open, onClose, onSubmit }: CreateTaskModalProp
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New task</DialogTitle>
+          <DialogTitle>{task ? 'Edit task' : 'New task'}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
@@ -138,13 +165,30 @@ export function CreateTaskModal({ open, onClose, onSubmit }: CreateTaskModalProp
               <span className="text-xs text-destructive">{fieldError('labels')}</span>
             )}
           </div>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-sm font-medium text-foreground">Priority</span>
+            <div className="flex gap-2">
+              {TASK_PRIORITIES.map((value) => (
+                <Button
+                  key={value}
+                  type="button"
+                  size="sm"
+                  variant={priority === value ? 'default' : 'outline'}
+                  aria-pressed={priority === value}
+                  onClick={() => setPriority((current) => (current === value ? undefined : value))}
+                >
+                  {PRIORITY_LABEL[value]}
+                </Button>
+              ))}
+            </div>
+          </div>
           {submitError && <span className="text-xs text-destructive">{submitError}</span>}
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={handleClose}>
               Cancel
             </Button>
             <Button type="submit" disabled={!form.title.trim()}>
-              Create task
+              {task ? 'Save changes' : 'Create task'}
             </Button>
           </DialogFooter>
         </form>

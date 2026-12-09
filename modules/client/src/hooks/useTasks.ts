@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { taskApi } from '@/api';
 import { taskActions, useAppDispatch, useAppSelector } from '@/store';
 import { TaskStatus } from '@/types';
-import type { CreateTaskInput, ITask } from '@/types';
+import type { CreateTaskInput, ITask, UpdateTaskInput } from '@/types';
 
 export const DELETE_UNDO_MS = 5000;
 
@@ -59,6 +59,30 @@ export function useTasks() {
     }
   };
 
+  const editTask = async (id: string, input: UpdateTaskInput) => {
+    const current = items.find((task) => task.id === id);
+    if (!current) return;
+
+    const { dueDate, priority, ...rest } = input;
+    dispatch(
+      taskActions.updateTask({
+        ...current,
+        ...rest,
+        dueDate: dueDate === undefined ? current.dueDate : (dueDate ?? undefined),
+        priority: priority === undefined ? current.priority : (priority ?? undefined),
+      }),
+    );
+
+    try {
+      const updated = await taskApi.updateTask(id, input);
+      dispatch(taskActions.updateTask(updated));
+    } catch (e) {
+      console.log(e);
+      dispatch(taskActions.updateTask(current));
+      throw e;
+    }
+  };
+
   const settleDelete = (id: string) => {
     pendingRef.current.delete(id);
     setPendingDeletes((current) => current.filter((pending) => pending.id !== id));
@@ -104,6 +128,7 @@ export function useTasks() {
     fetchTasks,
     createTask,
     toggleTaskStatus,
+    editTask,
     deleteTask,
     undoDelete,
     pendingDeletes,

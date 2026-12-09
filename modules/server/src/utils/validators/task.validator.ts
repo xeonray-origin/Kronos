@@ -23,12 +23,18 @@ const taskSchema = z.object({
     )
     .max(10, 'Maximum 10 labels allowed')
     .optional(),
+  priority: z.enum(['LOW', 'MEDIUM', 'HIGH'], 'Priority must be LOW, MEDIUM or HIGH').optional(),
   status: z.enum(['BACKLOG', 'DONE'], 'Status must be BACKLOG or DONE').optional(),
   userId: z.string().min(1, 'userId is required'),
 });
 
 const taskUpdateSchema = taskSchema
   .omit({ userId: true })
+  .partial()
+  .extend({
+    dueDate: taskSchema.shape.dueDate.nullable(),
+    priority: taskSchema.shape.priority.nullable(),
+  })
   .partial()
   .refine((value) => Object.keys(value).length > 0, 'At least one field must be provided');
 

@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { LabelSummary } from '@/lib/labels';
-import type { CreateTaskInput, ITask } from './task.types';
+import type { CreateTaskInput, ITask, UpdateTaskInput } from './task.types';
 
 export type { LabelGroup, LabelSummary } from '@/lib/labels';
 
@@ -37,11 +37,16 @@ export interface LabelItemProps extends LabelSummary {
   onSelect?: (label: string) => void;
 }
 
-export interface CreateTaskModalProps {
+interface BaseTaskModalProps {
   open: boolean;
   onClose: () => void;
-  onSubmit: (task: CreateTaskInput) => Promise<void>;
 }
+
+export type CreateTaskModalProps = BaseTaskModalProps &
+  (
+    | { task?: undefined; onSubmit: (input: CreateTaskInput) => Promise<void> }
+    | { task: ITask; onSubmit: (input: UpdateTaskInput) => Promise<void> }
+  );
 
 export interface LabelPickerProps {
   value: string[];
@@ -58,6 +63,7 @@ export interface TaskProps extends ITask {
   handleTimer?: (taskId: string) => void;
   onToggleStatus?: (taskId: string) => void;
   onDelete?: (taskId: string) => void;
+  onEdit?: (taskId: string) => void;
 }
 
 export interface TaskListProps {
@@ -66,6 +72,7 @@ export interface TaskListProps {
   onSelectTimerTask?: (taskId: string) => void;
   onToggleStatus?: (taskId: string) => void;
   onDelete?: (taskId: string) => void;
+  onEdit?: (taskId: string) => void;
 }
 
 export interface UndoToastProps {

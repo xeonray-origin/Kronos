@@ -162,6 +162,97 @@ describe('useTasks', () => {
     expect(result.current.tasks).toEqual([MOCK_TASK]);
   });
 
+  describe('editTask', () => {
+    it('optimistically applies the edit, then stores the server response', async () => {
+      const server = { ...MOCK_TASK, title: 'Edited', priority: 'HIGH' as const };
+      let resolve!: (task: typeof server) => void;
+      (updateTask as jest.Mock).mockReturnValue(new Promise((r) => (resolve = r)));
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: makeWrapper({ items: [{ ...MOCK_TASK, dueDate: '2026-01-01' }] }),
+      });
+
+      let pending!: Promise<void>;
+      act(() => {
+        pending = result.current.editTask('1', {
+          title: 'Edited',
+          priority: 'HIGH',
+          dueDate: null,
+        });
+      });
+      expect(result.current.tasks[0]).toMatchObject({
+        title: 'Edited',
+        priority: 'HIGH',
+        dueDate: undefined,
+      });
+
+      await act(async () => {
+        resolve(server);
+        await pending;
+      });
+
+      expect(updateTask).toHaveBeenCalledWith('1', {
+        title: 'Edited',
+        priority: 'HIGH',
+        dueDate: null,
+      });
+      expect(result.current.tasks).toEqual([server]);
+    });
+
+    it('clears priority when the input sets it to null', () => {
+      (updateTask as jest.Mock).mockReturnValue(new Promise(() => undefined));
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: makeWrapper({ items: [{ ...MOCK_TASK, priority: 'LOW' }] }),
+      });
+
+      act(() => {
+        void result.current.editTask('1', { priority: null });
+      });
+
+      expect(result.current.tasks[0]!.priority).toBeUndefined();
+    });
+
+    it('keeps existing dueDate and priority when the input omits them', async () => {
+      const original = { ...MOCK_TASK, dueDate: '2026-01-01', priority: 'LOW' as const };
+      (updateTask as jest.Mock).mockReturnValue(new Promise(() => undefined));
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: makeWrapper({ items: [original] }),
+      });
+
+      act(() => {
+        void result.current.editTask('1', { title: 'Only title' });
+      });
+
+      expect(result.current.tasks[0]).toEqual({ ...original, title: 'Only title' });
+    });
+
+    it('rolls back and rethrows when the update fails', async () => {
+      (updateTask as jest.Mock).mockRejectedValue(new Error('Network error'));
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: makeWrapper({ items: [MOCK_TASK] }),
+      });
+
+      await act(async () => {
+        await expect(result.current.editTask('1', { title: 'Edited' })).rejects.toThrow(
+          'Network error',
+        );
+      });
+
+      expect(result.current.tasks).toEqual([MOCK_TASK]);
+    });
+
+    it('does nothing for an unknown task id', async () => {
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: makeWrapper({ items: [MOCK_TASK] }),
+      });
+
+      await act(async () => {
+        await result.current.editTask('missing', { title: 'x' });
+      });
+
+      expect(updateTask).not.toHaveBeenCalled();
+    });
+  });
+
   it('selects a label and clears it when the same label is selected again', () => {
     const { result } = renderHook(() => useTasks(), { wrapper: makeWrapper() });
 

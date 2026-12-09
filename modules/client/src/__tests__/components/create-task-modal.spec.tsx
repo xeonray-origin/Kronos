@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { CreateTaskModal } from '@/components';
+import { TaskStatus, type ITask } from '@/types';
 
 describe('CreateTaskModal', () => {
   const setup = (open = true, onSubmit = jest.fn().mockResolvedValue(undefined)) => {
@@ -168,5 +169,120 @@ describe('CreateTaskModal', () => {
     const { onClose } = setup();
     fireEvent.keyDown(document.body, { key: 'Escape' });
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('submits the selected priority and toggles it off when clicked again', async () => {
+    const { onSubmit } = setup();
+
+    typeTitle('Prioritised');
+    fireEvent.click(screen.getByRole('button', { name: 'High' }));
+    expect(screen.getByRole('button', { name: 'High' })).toHaveAttribute('aria-pressed', 'true');
+    await submit();
+
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ priority: 'HIGH' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
+    expect(screen.getByRole('button', { name: 'Medium' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  describe('edit mode', () => {
+    const TASK: ITask = {
+      id: 't1',
+      userId: 'u1',
+      status: TaskStatus.BACKLOG,
+      title: 'Existing',
+      description: 'old details',
+      dueDate: '2026-07-20',
+      labels: ['frontend'],
+      priority: 'LOW',
+    };
+
+    const setupEdit = (task: ITask = TASK, onSubmit = jest.fn().mockResolvedValue(undefined)) => {
+      const onClose = jest.fn();
+      render(<CreateTaskModal open task={task} onClose={onClose} onSubmit={onSubmit} />);
+      return { onClose, onSubmit };
+    };
+
+    const save = async () => {
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+      });
+    };
+
+    it('pre-fills every field from the task', () => {
+      setupEdit();
+
+      expect(screen.getByText('Edit task')).toBeInTheDocument();
+      expect(screen.getByPlaceholderText('Task title')).toHaveValue('Existing');
+      expect(screen.getByPlaceholderText('Add a description...')).toHaveValue('old details');
+      expect(screen.getByText('Jul 20, 2026')).toBeInTheDocument();
+      expect(screen.getByText('frontend')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Low' })).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('submits edited title, description, labels, due date and priority', async () => {
+      jest.useFakeTimers({ now: new Date(2026, 6, 18), doNotFake: ['queueMicrotask'] });
+      const { onSubmit, onClose } = setupEdit();
+
+      typeTitle('Renamed');
+      fireEvent.change(screen.getByPlaceholderText('Add a description...'), {
+        target: { value: 'new details' },
+      });
+      fireEvent.click(screen.getByText('Jul 20, 2026'));
+      fireEvent.click(
+        document.querySelector(`[data-day="${new Date(2026, 6, 25).toLocaleDateString()}"]`)!,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'High' }));
+      await save();
+
+      expect(onSubmit).toHaveBeenCalledWith({
+        title: 'Renamed',
+        description: 'new details',
+        dueDate: '2026-07-25',
+        labels: ['frontend'],
+        priority: 'HIGH',
+      });
+      expect(onClose).toHaveBeenCalled();
+    });
+
+    it('sends explicit clears when optional fields are emptied', async () => {
+      const { onSubmit } = setupEdit({
+        ...TASK,
+        dueDate: undefined,
+        labels: undefined,
+        priority: 'LOW',
+      });
+
+      fireEvent.change(screen.getByPlaceholderText('Add a description...'), {
+        target: { value: '' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Low' }));
+      await save();
+
+      expect(onSubmit).toHaveBeenCalledWith({
+        title: 'Existing',
+        description: '',
+        dueDate: null,
+        labels: [],
+        priority: null,
+      });
+    });
+
+    it('pre-fills empty values for a task with no optional fields', () => {
+      setupEdit({ id: 't2', userId: 'u1', status: TaskStatus.BACKLOG, title: 'Bare' });
+
+      expect(screen.getByPlaceholderText('Add a description...')).toHaveValue('');
+      expect(screen.getByText('Pick a date')).toBeInTheDocument();
+    });
+
+    it('keeps the modal open with an update error when saving fails', async () => {
+      const { onClose } = setupEdit(TASK, jest.fn().mockRejectedValue(new Error('nope')));
+
+      await save();
+
+      expect(screen.getByText('Failed to update task. Please try again.')).toBeInTheDocument();
+      expect(onClose).not.toHaveBeenCalled();
+    });
   });
 });

@@ -111,4 +111,35 @@ describe('Task', () => {
       screen.queryByRole('button', { name: 'Toggle task timer card' }),
     ).not.toBeInTheDocument();
   });
+
+  it('opens edit when the title is clicked', () => {
+    const onEdit = jest.fn();
+    render(
+      <Task id="t1" title="Edit me" status={TaskStatus.BACKLOG} userId="u1" onEdit={onEdit} />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit me' }));
+
+    expect(onEdit).toHaveBeenCalledWith('t1');
+  });
+
+  it('renders the title as plain text without an edit handler', () => {
+    render(<Task id="t1" title="Static" status={TaskStatus.DONE} userId="u1" />);
+    expect(screen.queryByRole('button', { name: 'Static' })).not.toBeInTheDocument();
+  });
+
+  it('renders the done edit title with strikethrough and shows priority', () => {
+    render(
+      <Task
+        id="t1"
+        title="Done one"
+        status={TaskStatus.DONE}
+        userId="u1"
+        priority="HIGH"
+        onEdit={jest.fn()}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Done one' })).toHaveClass('line-through');
+    expect(screen.getByText('High')).toBeInTheDocument();
+  });
 });
