@@ -141,7 +141,7 @@ describe('taskUpdateValidator', () => {
     expect(taskUpdateValidator.validate({ priority: 'HIGH' }).isValid).toBe(true);
     const result = taskUpdateValidator.validate({ priority: 'URGENT' } as never);
     expect(result.isValid).toBe(false);
-    expect(firstMessage(result.errors)).toBe('Priority must be LOW, MEDIUM or HIGH');
+    expect(firstMessage(result.errors)).toBe('Priority must be LOW, MEDIUM, HIGH or CRITICAL');
   });
 
   it('rejects an empty payload', () => {

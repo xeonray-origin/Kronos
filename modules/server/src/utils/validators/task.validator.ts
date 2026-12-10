@@ -23,7 +23,9 @@ const taskSchema = z.object({
     )
     .max(10, 'Maximum 10 labels allowed')
     .optional(),
-  priority: z.enum(['LOW', 'MEDIUM', 'HIGH'], 'Priority must be LOW, MEDIUM or HIGH').optional(),
+  priority: z
+    .enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'], 'Priority must be LOW, MEDIUM, HIGH or CRITICAL')
+    .optional(),
   status: z.enum(['BACKLOG', 'DONE'], 'Status must be BACKLOG or DONE').optional(),
   userId: z.string().min(1, 'userId is required'),
 });

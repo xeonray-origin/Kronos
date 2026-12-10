@@ -142,4 +142,22 @@ describe('Task', () => {
     expect(screen.getByRole('button', { name: 'Done one' })).toHaveClass('line-through');
     expect(screen.getByText('High')).toBeInTheDocument();
   });
+
+  it.each([
+    ['LOW', 'Low'],
+    ['MEDIUM', 'Medium'],
+    ['HIGH', 'High'],
+    ['CRITICAL', 'Critical'],
+  ] as const)('renders a %s priority badge', (priority, text) => {
+    render(<Task title="T" status={TaskStatus.BACKLOG} userId="u1" priority={priority} />);
+    expect(screen.getByText(text).closest('[data-slot="badge"]')).toBeInTheDocument();
+  });
+
+  it('uses the destructive badge variant for CRITICAL', () => {
+    render(<Task title="T" status={TaskStatus.BACKLOG} userId="u1" priority="CRITICAL" />);
+    expect(screen.getByText('Critical').closest('[data-slot="badge"]')).toHaveAttribute(
+      'data-variant',
+      'destructive',
+    );
+  });
 });

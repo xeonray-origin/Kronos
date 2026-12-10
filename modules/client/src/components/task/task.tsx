@@ -1,4 +1,4 @@
-import { CalendarIcon, CheckIcon, ClockIcon, Trash2Icon } from 'lucide-react';
+import { CalendarIcon, CheckIcon, ClockIcon, FlagIcon, Trash2Icon } from 'lucide-react';
 import { Badge } from '@/components/base/badge';
 import { cn } from '@/lib/utils';
 import { formatDueDate } from '@/lib/dates';
@@ -6,7 +6,20 @@ import { labelColor } from '@/lib/labels';
 import { TaskStatus } from '@/types';
 import type { TaskProps } from '@/types';
 
-const PRIORITY_LABEL = { LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High' } as const;
+const PRIORITY_BADGE = {
+  LOW: { label: 'Low', variant: 'secondary', className: '' },
+  MEDIUM: {
+    label: 'Medium',
+    variant: 'secondary',
+    className: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+  },
+  HIGH: {
+    label: 'High',
+    variant: 'secondary',
+    className: 'bg-orange-500/15 text-orange-600 dark:text-orange-400',
+  },
+  CRITICAL: { label: 'Critical', variant: 'destructive', className: '' },
+} as const;
 
 export function Task({
   id,
@@ -72,7 +85,13 @@ export function Task({
             </div>
           )}
           {priority && (
-            <span className="text-xs text-muted-foreground">{PRIORITY_LABEL[priority]}</span>
+            <Badge
+              variant={PRIORITY_BADGE[priority].variant}
+              className={PRIORITY_BADGE[priority].className}
+            >
+              <FlagIcon />
+              {PRIORITY_BADGE[priority].label}
+            </Badge>
           )}
           {dueDate && (
             <span className="flex items-center gap-1 text-xs text-destructive">

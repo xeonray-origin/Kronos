@@ -1,4 +1,16 @@
-import type { ITask } from '@/types/task.types';
+import type { ITask, TaskPriority } from '@/types/task.types';
+
+const PRIORITY_RANK: Record<TaskPriority, number> = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3 };
+
+export function compareTasks(a: ITask, b: ITask) {
+  const rankA = a.priority ? PRIORITY_RANK[a.priority] : Infinity;
+  const rankB = b.priority ? PRIORITY_RANK[b.priority] : Infinity;
+  if (rankA !== rankB) return rankA < rankB ? -1 : 1;
+  if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+  if (a.dueDate) return -1;
+  if (b.dueDate) return 1;
+  return 0;
+}
 
 export interface LabelGroup {
   label: string | null;
@@ -59,9 +71,9 @@ export function groupTasksByLabel(tasks: ITask[]): LabelGroup[] {
 
   const groups: LabelGroup[] = [...byLabel.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([label, grouped]) => ({ label, tasks: grouped }));
+    .map(([label, grouped]) => ({ label, tasks: grouped.sort(compareTasks) }));
 
-  if (unlabeled.length > 0) groups.push({ label: null, tasks: unlabeled });
+  if (unlabeled.length > 0) groups.push({ label: null, tasks: unlabeled.sort(compareTasks) });
   return groups;
 }
 

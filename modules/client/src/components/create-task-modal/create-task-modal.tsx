@@ -24,6 +24,7 @@ const PRIORITY_LABEL: Record<TaskPriority, string> = {
   LOW: 'Low',
   MEDIUM: 'Medium',
   HIGH: 'High',
+  CRITICAL: 'Critical',
 };
 
 export function CreateTaskModal(props: CreateTaskModalProps) {

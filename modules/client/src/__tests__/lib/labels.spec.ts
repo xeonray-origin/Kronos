@@ -40,6 +40,51 @@ describe('groupTasksByLabel', () => {
   });
 });
 
+describe('groupTasksByLabel ordering', () => {
+  const make = (id: string, priority?: ITask['priority'], dueDate?: string): ITask => ({
+    ...task(id, ['work']),
+    priority,
+    dueDate,
+  });
+
+  it('sorts by priority (CRITICAL first, none last), then due date, undated last', () => {
+    const low = make('low', 'LOW', '2026-01-01');
+    const none = make('none');
+    const critLate = make('critLate', 'CRITICAL', '2026-09-01');
+    const critEarly = make('critEarly', 'CRITICAL', '2026-02-01');
+    const critUndated = make('critUndated', 'CRITICAL');
+    const high = make('high', 'HIGH');
+    const medium = make('medium', 'MEDIUM');
+
+    const [group] = groupTasksByLabel([low, none, critLate, critUndated, high, critEarly, medium]);
+
+    expect(group!.tasks.map((t) => t.id)).toEqual([
+      'critEarly',
+      'critLate',
+      'critUndated',
+      'high',
+      'medium',
+      'low',
+      'none',
+    ]);
+  });
+
+  it('keeps undated tasks after dated ones regardless of input order', () => {
+    const dated = make('dated', 'LOW', '2026-01-01');
+    const undated = make('undated', 'LOW');
+    expect(groupTasksByLabel([undated, dated])[0]!.tasks.map((t) => t.id)).toEqual([
+      'dated',
+      'undated',
+    ]);
+  });
+
+  it('sorts the unlabeled bucket too', () => {
+    const a = { ...task('a'), priority: 'LOW' as const };
+    const b = { ...task('b'), priority: 'CRITICAL' as const };
+    expect(groupTasksByLabel([a, b])[0]!.tasks.map((t) => t.id)).toEqual(['b', 'a']);
+  });
+});
+
 describe('labelCounts', () => {
   it('counts labeled groups and excludes the unlabeled bucket', () => {
     const counts = labelCounts([

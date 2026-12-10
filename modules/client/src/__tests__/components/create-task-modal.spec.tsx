@@ -186,6 +186,16 @@ describe('CreateTaskModal', () => {
     expect(screen.getByRole('button', { name: 'Medium' })).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('can create a CRITICAL task', async () => {
+    const { onSubmit } = setup();
+
+    typeTitle('Outage');
+    fireEvent.click(screen.getByRole('button', { name: 'Critical' }));
+    await submit();
+
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ priority: 'CRITICAL' }));
+  });
+
   describe('edit mode', () => {
     const TASK: ITask = {
       id: 't1',

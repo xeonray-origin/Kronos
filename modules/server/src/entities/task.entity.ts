@@ -7,7 +7,7 @@ export class Task extends Entity<Task> {
   description?: string;
   dueDate?: string;
   labels?: string[];
-  priority?: 'LOW' | 'MEDIUM' | 'HIGH';
+  priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
   userId!: Types.ObjectId;
   status!: 'BACKLOG' | 'DONE';
   timeSpentSeconds?: number;
