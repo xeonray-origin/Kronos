@@ -34,8 +34,8 @@ export default function AppLayout() {
   }
 
   return (
-    <main className="flex h-[calc(100dvh-4rem)] w-full pt-16">
-      <div className="hidden md:block flex-none h-dvh">
+    <main className="flex min-h-0 flex-1 w-full">
+      <div className="hidden md:block flex-none h-full">
         <Sidebar
           labels={labelCounts(tasks)}
           activeLabel={activeLabel}
@@ -57,7 +57,7 @@ export default function AppLayout() {
         )}
       </div>
       <div
-        className="hidden lg:block float-right h-dvh
+        className="hidden lg:block float-right h-full
       border min-w-sm pl-2 pt-5 justify-center mx-auto"
       >
         <div className="flex flex-col gap-6">

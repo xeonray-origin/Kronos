@@ -33,7 +33,6 @@ const defaultLinks: NavLink[] = [
   { icon: Inbox, label: 'Inbox', count: 8 },
   { icon: CalendarDays, label: 'Today', count: 2, active: true },
   { icon: CalendarDays, label: 'Upcoming' },
-  { icon: ChartNoAxesCombined, label: 'Analyze' },
 ];
 
 function NavItem({ icon: Icon, label, count, active }: NavLink) {
@@ -84,7 +83,7 @@ export function Sidebar({
 }: SidebarProps) {
   return (
     <aside
-      className="relative  h-dvh inset-y-0 left-0 z-40 flex w-70 flex-col 
+      className="relative  h-full inset-y-0 left-0 z-40 flex w-60 flex-col 
     border-r border-sidebar-border bg-sidebar text-sidebar-foreground"
     >
       <div className="flex items-center justify-between gap-1 px-3 pt-3 pb-1">
@@ -98,12 +97,8 @@ export function Sidebar({
             <AvatarBadge className="bg-orange-500" />
           </Avatar>
           <span className="truncate font-semibold">{user.name}</span>
-          <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
         </button>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" aria-label="Notifications">
-            <Bell className="text-muted-foreground" />
-          </Button>
           <Button variant="ghost" size="icon" aria-label="Toggle sidebar">
             <PanelLeft className="text-muted-foreground" />
           </Button>

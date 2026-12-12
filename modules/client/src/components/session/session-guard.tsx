@@ -28,7 +28,7 @@ export function SessionGuard() {
 
   if (checking) {
     return (
-      <div className="flex h-dvh items-center justify-center text-muted-foreground">Loading…</div>
+      <div className="flex flex-1 items-center justify-center text-muted-foreground">Loading…</div>
     );
   }
 

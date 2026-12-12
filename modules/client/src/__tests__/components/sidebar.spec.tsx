@@ -9,11 +9,12 @@ describe('Sidebar', () => {
     expect(screen.getByText('Xeonray')).toBeInTheDocument();
     expect(screen.getByText('Inbox')).toBeInTheDocument();
     expect(screen.getByText('Today')).toBeInTheDocument();
-    expect(screen.getByText('Analyze')).toBeInTheDocument();
+    expect(screen.getByText('Upcoming')).toBeInTheDocument();
+    expect(screen.queryByText('Analyze')).not.toBeInTheDocument();
     expect(screen.getByText('8')).toBeInTheDocument();
 
     expect(screen.getByText('Labels')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Notifications' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Toggle sidebar' })).toBeInTheDocument();
   });
 

@@ -14,8 +14,8 @@ export function Topbar({
   const handleToggleTheme = () => onToggleTheme(!isDark);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background">
-      <div className="flex h-16 items-center justify-between gap-4 px-6">
+    <header className="inset-x-0 top-0 z-50 border-b border-border bg-background">
+      <div className="flex h-11 items-center justify-between gap-4 px-6">
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand/10">
             <span className="text-sm font-bold text-brand">{appName.charAt(0).toUpperCase()}</span>

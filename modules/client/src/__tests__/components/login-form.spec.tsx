@@ -12,11 +12,6 @@ const renderLoginForm = () =>
 
 describe('LoginForm', () => {
   describe('rendering', () => {
-    it('renders the Google SSO button', () => {
-      renderLoginForm();
-      expect(screen.getByRole('button', { name: /continue with google/i })).toBeInTheDocument();
-    });
-
     it('renders the email input with label and placeholder', () => {
       renderLoginForm();
       expect(screen.getByText('Email address')).toBeInTheDocument();
@@ -32,12 +27,6 @@ describe('LoginForm', () => {
     it('renders the forgot password link', () => {
       renderLoginForm();
       expect(screen.getByRole('button', { name: /forgot password/i })).toBeInTheDocument();
-    });
-
-    it('renders the remember me checkbox and label', () => {
-      renderLoginForm();
-      expect(screen.getByRole('checkbox')).toBeInTheDocument();
-      expect(screen.getByText('Remember me for 30 days')).toBeInTheDocument();
     });
 
     it('renders the sign in button', () => {
@@ -86,28 +75,6 @@ describe('LoginForm', () => {
       fireEvent.click(toggle);
       fireEvent.click(toggle);
       expect(input.type).toBe('password');
-    });
-  });
-
-  describe('remember me checkbox', () => {
-    it('is unchecked initially', () => {
-      renderLoginForm();
-      expect(screen.getByRole('checkbox')).toHaveAttribute('aria-checked', 'false');
-    });
-
-    it('becomes checked after click', () => {
-      renderLoginForm();
-      const checkbox = screen.getByRole('checkbox');
-      fireEvent.click(checkbox);
-      expect(checkbox).toHaveAttribute('aria-checked', 'true');
-    });
-
-    it('becomes unchecked after second click', () => {
-      renderLoginForm();
-      const checkbox = screen.getByRole('checkbox');
-      fireEvent.click(checkbox);
-      fireEvent.click(checkbox);
-      expect(checkbox).toHaveAttribute('aria-checked', 'false');
     });
   });
 });

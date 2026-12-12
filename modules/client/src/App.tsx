@@ -19,7 +19,7 @@ export default function App() {
 
   return (
     <div className={cn(isDark ? 'dark' : 'light')}>
-      <div className="h-dvh bg-background overflow-y-hidden">
+      <div className="flex h-dvh flex-col bg-background overflow-y-hidden">
         <Topbar
           onToggleTheme={setDarkMode}
           isDark={isDark}
