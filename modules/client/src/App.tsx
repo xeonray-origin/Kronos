@@ -5,12 +5,14 @@ import { AppRoutes } from './routes';
 import { cn } from './lib/utils';
 import { useAppSelector } from './store';
 import { useTasks } from './hooks/useTasks';
+import { useSidebar } from './hooks/useSidebar';
 
 export default function App() {
   const [isDark, setDarkMode] = useState<boolean>(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
   const { createTask } = useTasks();
+  const { toggleSidebar } = useSidebar();
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
@@ -23,6 +25,7 @@ export default function App() {
         <Topbar
           onToggleTheme={setDarkMode}
           isDark={isDark}
+          onToggleSidebar={toggleSidebar}
           onAddTask={() => setIsModalOpen(true)}
           isLoggedIn={isLoggedIn}
         />

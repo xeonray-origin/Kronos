@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CreateTaskModal, Sidebar, TaskList, Timer, TimerTaskCard, UndoToast } from '@/components';
 import { useTasks } from '@/hooks/useTasks';
-import { labelCounts } from '@/lib/labels';
+import { useSidebar } from '@/hooks/useSidebar';
 import type { ITask } from '@/types';
 
 export default function AppLayout() {
@@ -10,13 +10,13 @@ export default function AppLayout() {
     apiStatus,
     activeLabel,
     fetchTasks,
-    selectLabel,
     toggleTaskStatus,
     editTask,
     deleteTask,
     undoDelete,
     pendingDeletes,
   } = useTasks();
+  const { isSidebarOpen, closeSidebar } = useSidebar();
   const [selectedTaskId, setSelectedTaskId] = useState<string | undefined>(undefined);
 
   const [editingTaskId, setEditingTaskId] = useState<string | undefined>(undefined);
@@ -35,12 +35,8 @@ export default function AppLayout() {
 
   return (
     <main className="flex min-h-0 flex-1 w-full">
-      <div className="hidden md:block flex-none h-full">
-        <Sidebar
-          labels={labelCounts(tasks)}
-          activeLabel={activeLabel}
-          onSelectLabel={selectLabel}
-        />
+      <div className="flex-none h-full">
+        <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} />
       </div>
       <div className="grow p-16">
         {apiStatus === 'error' ? (

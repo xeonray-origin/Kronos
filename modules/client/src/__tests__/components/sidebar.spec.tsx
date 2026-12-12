@@ -13,42 +13,50 @@ describe('Sidebar', () => {
     expect(screen.queryByText('Analyze')).not.toBeInTheDocument();
     expect(screen.getByText('8')).toBeInTheDocument();
 
-    expect(screen.getByText('Labels')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Toggle sidebar' })).toBeInTheDocument();
   });
 
-  it('renders provided user, links, and labels, highlighting the active one', () => {
-    const onSelectLabel = jest.fn();
+  it('renders provided user and links', () => {
     render(
       <Sidebar
         user={{ name: 'Ada', avatarUrl: 'https://example.com/ada.png' }}
         links={[{ icon: Bell, label: 'Alerts', active: true }]}
-        labels={[
-          { label: 'frontend', count: 3 },
-          { label: 'auth', count: 1 },
-        ]}
-        activeLabel="frontend"
-        onSelectLabel={onSelectLabel}
       />,
     );
 
     expect(screen.getByText('Ada')).toBeInTheDocument();
     expect(screen.getByText('Alerts')).toBeInTheDocument();
     expect(screen.queryByText('Today')).not.toBeInTheDocument();
-
-    expect(screen.getByText('frontend').closest('button')!.className).toMatch(/text-brand/);
-    expect(screen.getByText('auth').closest('button')!.className).not.toMatch(/text-brand/);
-    expect(screen.getByText('3')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByText('auth'));
-    expect(onSelectLabel).toHaveBeenCalledWith('auth');
   });
 
-  it('does not throw when a label is clicked without an onSelectLabel handler', () => {
-    render(<Sidebar labels={[{ label: 'frontend', count: 1 }]} />);
+  it('slides off-screen when closed and renders no backdrop', () => {
+    render(<Sidebar />);
 
-    fireEvent.click(screen.getByText('frontend'));
-    expect(screen.getByText('frontend')).toBeInTheDocument();
+    expect(screen.getByRole('complementary').className).toMatch(/-translate-x-full/);
+    expect(screen.queryByRole('button', { name: 'Close sidebar' })).not.toBeInTheDocument();
+  });
+
+  it('shows the backdrop when open and closes from backdrop and toggle button', () => {
+    const onClose = jest.fn();
+    render(<Sidebar isOpen onClose={onClose} />);
+
+    expect(screen.getByRole('complementary').className).not.toMatch(/-translate-x-full/);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close sidebar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle sidebar' }));
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('collapses to icons only and expands back from the button under the profile', () => {
+    render(<Sidebar />);
+    const aside = screen.getByRole('complementary');
+    expect(aside).toHaveAttribute('data-collapsed', 'false');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+    expect(aside).toHaveAttribute('data-collapsed', 'true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Expand sidebar' }));
+    expect(aside).toHaveAttribute('data-collapsed', 'false');
   });
 });

@@ -1,11 +1,12 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 
 import { useDispatch, TypedUseSelectorHook, useSelector } from 'react-redux';
-import { authSlice, taskSlice } from './slice';
+import { authSlice, taskSlice, uiSlice } from './slice';
 
 export const rootReducer = combineReducers({
   auth: authSlice.reducer,
   tasks: taskSlice.reducer,
+  ui: uiSlice.reducer,
 });
 
 const store = configureStore({ reducer: rootReducer });

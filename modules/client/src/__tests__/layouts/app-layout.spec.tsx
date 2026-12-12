@@ -19,7 +19,6 @@ const MOCK_TASK_2: ITask = {
 let mockTasks: ITask[] = [];
 let mockStatus = 'idle';
 let mockActiveLabel: string | null = null;
-const mockSelectLabel = jest.fn();
 const mockDeleteTask = jest.fn();
 const mockEditTask = jest.fn().mockResolvedValue(undefined);
 const mockUndoDelete = jest.fn();
@@ -32,7 +31,6 @@ jest.mock('@/hooks/useTasks', () => ({
     error: null,
     activeLabel: mockActiveLabel,
     fetchTasks: jest.fn(),
-    selectLabel: mockSelectLabel,
     toggleTaskStatus: jest.fn(),
     editTask: mockEditTask,
     deleteTask: mockDeleteTask,
@@ -41,11 +39,23 @@ jest.mock('@/hooks/useTasks', () => ({
   }),
 }));
 
+let mockSidebarOpen = false;
+const mockCloseSidebar = jest.fn();
+
+jest.mock('@/hooks/useSidebar', () => ({
+  useSidebar: () => ({
+    isSidebarOpen: mockSidebarOpen,
+    toggleSidebar: jest.fn(),
+    closeSidebar: mockCloseSidebar,
+  }),
+}));
+
 beforeEach(() => {
+  mockSidebarOpen = false;
+  mockCloseSidebar.mockClear();
   mockTasks = [];
   mockStatus = 'idle';
   mockActiveLabel = null;
-  mockSelectLabel.mockClear();
   mockDeleteTask.mockClear();
   mockUndoDelete.mockClear();
   mockPendingDeletes = [];
@@ -84,10 +94,9 @@ describe('AppLayout delete', () => {
 });
 
 describe('AppLayout', () => {
-  it('renders the sidebar hidden below md', () => {
+  it('keeps the sidebar off-screen below md until it is opened', () => {
     render(<AppLayout />);
-    const sidebarWrapper = screen.getByText('Xeonray').closest('.hidden');
-    expect(sidebarWrapper).toHaveClass('hidden', 'md:block');
+    expect(screen.getByRole('complementary')).toHaveClass('-translate-x-full', 'md:translate-x-0');
   });
 
   it('renders tasks from the store in the task list', () => {
@@ -162,20 +171,6 @@ describe('AppLayout', () => {
     expect(screen.queryByText('No sub-tasks yet')).not.toBeInTheDocument();
   });
 
-  it('shows derived label counts in the sidebar and forwards clicks to selectLabel', () => {
-    mockTasks = [
-      { ...MOCK_TASK, labels: ['frontend'] },
-      { ...MOCK_TASK_2, labels: ['frontend'] },
-    ];
-    const { container } = render(<AppLayout />);
-
-    const sidebarLabel = within(container.querySelector('aside')!).getByText('frontend');
-    expect(sidebarLabel.closest('button')).toHaveTextContent('2');
-
-    fireEvent.click(sidebarLabel);
-    expect(mockSelectLabel).toHaveBeenCalledWith('frontend');
-  });
-
   it('renders only the active label section when a label is selected', () => {
     mockTasks = [
       { ...MOCK_TASK, labels: ['frontend'] },
@@ -186,5 +181,15 @@ describe('AppLayout', () => {
 
     expect(screen.getByText('Review pull request #482')).toBeInTheDocument();
     expect(screen.queryByText('Fix flaky test')).not.toBeInTheDocument();
+  });
+});
+
+describe('AppLayout sidebar', () => {
+  it('passes the open state and close handler to the sidebar', () => {
+    mockSidebarOpen = true;
+    render(<AppLayout />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close sidebar' }));
+    expect(mockCloseSidebar).toHaveBeenCalledTimes(1);
   });
 });

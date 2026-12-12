@@ -28,14 +28,19 @@ jest.mock('@/components', () => ({
     onToggleTheme,
     isDark,
     onAddTask,
+    onToggleSidebar,
   }: {
     onToggleTheme: (v: boolean) => void;
     isDark: boolean;
     onAddTask: () => void;
+    onToggleSidebar: () => void;
   }) => (
     <>
       <button data-testid="topbar-toggle" onClick={() => onToggleTheme(!isDark)}>
         toggle
+      </button>
+      <button data-testid="topbar-toggle-sidebar" onClick={onToggleSidebar}>
+        sidebar
       </button>
       <button data-testid="topbar-add-task" onClick={onAddTask}>
         add
@@ -99,6 +104,15 @@ describe('App', () => {
     fireEvent.click(screen.getByTestId('topbar-toggle'));
     fireEvent.click(screen.getByTestId('topbar-toggle'));
     expect(container.firstChild).toHaveClass('dark');
+  });
+
+  it('toggles the sidebar state in the store from the topbar', () => {
+    renderApp();
+    expect(store.getState().ui.isSidebarOpen).toBe(false);
+
+    fireEvent.click(screen.getByTestId('topbar-toggle-sidebar'));
+
+    expect(store.getState().ui.isSidebarOpen).toBe(true);
   });
 
   it('opens the create task modal from the topbar', () => {

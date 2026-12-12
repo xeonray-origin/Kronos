@@ -16,3 +16,7 @@ export interface ITasksState {
   error: string | null;
   activeLabel: string | null;
 }
+
+export interface IUiState {
+  isSidebarOpen: boolean;
+}

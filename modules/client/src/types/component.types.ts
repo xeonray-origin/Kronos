@@ -8,6 +8,7 @@ export interface TopbarProps {
   appName?: string;
   onAddTask?: () => void;
   onToggleTheme: (value: boolean) => void;
+  onToggleSidebar?: () => void;
   isDark?: boolean;
   isLoggedIn?: boolean;
 }
@@ -27,14 +28,8 @@ export interface NavLink {
 export interface SidebarProps {
   user?: { name: string; avatarUrl?: string };
   links?: NavLink[];
-  labels?: LabelSummary[];
-  activeLabel?: string | null;
-  onSelectLabel?: (label: string) => void;
-}
-
-export interface LabelItemProps extends LabelSummary {
-  active?: boolean;
-  onSelect?: (label: string) => void;
+  isOpen?: boolean;
+  onClose?: () => void;
 }
 
 interface BaseTaskModalProps {

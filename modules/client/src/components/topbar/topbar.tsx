@@ -1,4 +1,4 @@
-import { Sun, Moon, Plus } from 'lucide-react';
+import { Sun, Moon, Plus, PanelLeft } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/base';
@@ -8,6 +8,7 @@ export function Topbar({
   appName = 'Kronos',
   onAddTask,
   onToggleTheme,
+  onToggleSidebar,
   isDark = true,
   isLoggedIn = false,
 }: TopbarProps) {
@@ -30,6 +31,15 @@ export function Topbar({
         )}
         {isLoggedIn && (
           <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={onToggleSidebar}
+              aria-label="Toggle sidebar"
+              className="md:hidden"
+            >
+              <PanelLeft className="size-4" />
+            </Button>
             <Button
               variant="outline"
               size="icon"

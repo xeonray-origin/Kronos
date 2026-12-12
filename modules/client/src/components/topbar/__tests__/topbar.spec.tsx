@@ -80,4 +80,20 @@ describe('Topbar', () => {
       expect(onToggleTheme).toHaveBeenCalledWith(true);
     });
   });
+
+  describe('sidebar toggle', () => {
+    it('renders the sidebar toggle and calls onToggleSidebar when logged in', () => {
+      const onToggleSidebar = jest.fn();
+      render(<Topbar onToggleTheme={onToggleTheme} onToggleSidebar={onToggleSidebar} isLoggedIn />);
+
+      fireEvent.click(screen.getByLabelText('Toggle sidebar'));
+      expect(onToggleSidebar).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not render the sidebar toggle when logged out', () => {
+      render(<Topbar onToggleTheme={onToggleTheme} />);
+
+      expect(screen.queryByLabelText('Toggle sidebar')).not.toBeInTheDocument();
+    });
+  });
 });

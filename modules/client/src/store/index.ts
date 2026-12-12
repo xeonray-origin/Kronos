@@ -1,9 +1,10 @@
 import { store, useAppDispatch, useAppSelector } from './store';
-import { taskSlice, authSlice } from './slice';
+import { taskSlice, authSlice, uiSlice } from './slice';
 
 const taskActions = taskSlice.actions;
 const authActions = authSlice.actions;
+const uiActions = uiSlice.actions;
 
-export { authActions, taskActions };
+export { authActions, taskActions, uiActions };
 
 export { store, useAppDispatch, useAppSelector };
