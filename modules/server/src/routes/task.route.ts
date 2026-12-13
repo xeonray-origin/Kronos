@@ -1,6 +1,6 @@
 import { CreateTask, DeleteTask, GetUserTasks, LogTaskTime, UpdateTask } from '@/actions';
 import { TaskController } from '@/controllers';
-import { TaskDAO } from '@/dao';
+import { FocusSessionDAO, TaskDAO } from '@/dao';
 import { Task } from '@/entities';
 import { IValidator } from '@/interfaces';
 import SessionMiddleware from '@/middlewares/session.middleware';
@@ -8,6 +8,7 @@ import { JWTToken, taskTimeValidator, taskUpdateValidator, taskValidator } from 
 import express, { NextFunction, Request, Response, Router } from 'express';
 
 const taskDAO = new TaskDAO();
+const focusSessionDAO = new FocusSessionDAO();
 
 const CreateTaskAction = new CreateTask(taskValidator as unknown as IValidator<Task>, taskDAO);
 const UpdateTaskAction = new UpdateTask(
@@ -16,7 +17,7 @@ const UpdateTaskAction = new UpdateTask(
 );
 const DeleteTaskAction = new DeleteTask(taskDAO);
 const GetUserTasksAction = new GetUserTasks(taskDAO);
-const LogTaskTimeAction = new LogTaskTime(taskTimeValidator, taskDAO);
+const LogTaskTimeAction = new LogTaskTime(taskTimeValidator, taskDAO, focusSessionDAO);
 
 const sessionMiddleware = new SessionMiddleware(new JWTToken());
 const controller = new TaskController(

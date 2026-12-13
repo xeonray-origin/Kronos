@@ -1,6 +1,6 @@
 import LogTaskTime from '@/actions/task/log-time';
 import { Task } from '@/entities';
-import { ITaskDAO, ITaskTimeInput, IValidator } from '@/interfaces';
+import { IFocusSessionDAO, ITaskDAO, ITaskTimeInput, IValidator } from '@/interfaces';
 import { Types } from 'mongoose';
 
 const taskId = new Types.ObjectId();
@@ -23,13 +23,15 @@ const mockTaskDAO: ITaskDAO = {
   logTime: jest.fn(),
 };
 
+const mockFocusSessionDAO: IFocusSessionDAO = { create: jest.fn() };
+
 const mockValidator: IValidator<ITaskTimeInput> = { validate: jest.fn() };
 
 describe('LogTaskTime', () => {
   let action: LogTaskTime;
 
   beforeEach(() => {
-    action = new LogTaskTime(mockValidator, mockTaskDAO);
+    action = new LogTaskTime(mockValidator, mockTaskDAO, mockFocusSessionDAO);
     jest.clearAllMocks();
   });
 
@@ -46,6 +48,29 @@ describe('LogTaskTime', () => {
     expect(result).toEqual(taskDoc);
   });
 
+  it('records a FOCUS session ending now and spanning the logged duration', async () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-01-01T10:00:00.000Z'));
+    (mockValidator.validate as jest.Mock).mockReturnValueOnce({
+      isValid: true,
+      value: parsedPayload,
+    });
+    (mockTaskDAO.logTime as jest.Mock).mockResolvedValueOnce(taskDoc);
+
+    await action.call(taskId.toString(), userId.toString(), payload);
+    jest.useRealTimers();
+
+    expect(mockFocusSessionDAO.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: userId.toString(),
+        taskId: taskId.toString(),
+        startedAt: new Date('2026-01-01T09:53:30.000Z'),
+        endedAt: new Date('2026-01-01T10:00:00.000Z'),
+        durationSeconds: 390,
+        type: 'FOCUS',
+      }),
+    );
+  });
+
   it('throws and skips the DAO when the payload is invalid', async () => {
     (mockValidator.validate as jest.Mock).mockReturnValueOnce({
       isValid: false,
@@ -57,6 +82,7 @@ describe('LogTaskTime', () => {
       'Validation failed: Duration must be greater than zero',
     );
     expect(mockTaskDAO.logTime).not.toHaveBeenCalled();
+    expect(mockFocusSessionDAO.create).not.toHaveBeenCalled();
   });
 
   it('throws a 404 when no owned task matches', async () => {
@@ -70,6 +96,7 @@ describe('LogTaskTime', () => {
       message: 'Task not found',
       httpStatusCode: 404,
     });
+    expect(mockFocusSessionDAO.create).not.toHaveBeenCalled();
   });
 
   it('propagates errors from the DAO', async () => {
@@ -81,6 +108,19 @@ describe('LogTaskTime', () => {
 
     await expect(action.call(taskId.toString(), userId.toString(), payload)).rejects.toThrow(
       'DAO error',
+    );
+  });
+
+  it('propagates errors from the focus session DAO', async () => {
+    (mockValidator.validate as jest.Mock).mockReturnValueOnce({
+      isValid: true,
+      value: parsedPayload,
+    });
+    (mockTaskDAO.logTime as jest.Mock).mockResolvedValueOnce(taskDoc);
+    (mockFocusSessionDAO.create as jest.Mock).mockRejectedValueOnce(new Error('Session error'));
+
+    await expect(action.call(taskId.toString(), userId.toString(), payload)).rejects.toThrow(
+      'Session error',
     );
   });
 });

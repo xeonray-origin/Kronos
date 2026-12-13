@@ -23,7 +23,7 @@ jest.mock('express', () => ({
   default: { Router: jest.fn(() => mockRouter) },
 }));
 
-jest.mock('@/dao', () => ({ TaskDAO: jest.fn() }));
+jest.mock('@/dao', () => ({ TaskDAO: jest.fn(), FocusSessionDAO: jest.fn() }));
 
 jest.mock('@/actions', () => ({
   CreateTask: jest.fn(),
