@@ -7,6 +7,7 @@ import UpdateTask from './task/update';
 import DeleteTask from './task/delete';
 import GetUserTasks from './task/get-user-tasks';
 import LogTaskTime from './task/log-time';
+import GetFocusSessionsInRange from './focus-session/get-range';
 import CreateLabel from './label/create';
 import UpdateLabel from './label/update';
 import DeleteLabel from './label/delete';
@@ -21,6 +22,7 @@ export {
   DeleteTask,
   GetUserTasks,
   LogTaskTime,
+  GetFocusSessionsInRange,
   CreateLabel,
   UpdateLabel,
   DeleteLabel,

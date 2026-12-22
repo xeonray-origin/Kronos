@@ -1,6 +1,7 @@
 import userValidator from './validators/user.validator';
 import loginValidator from './validators/login.validator';
 import taskValidator, { taskTimeValidator, taskUpdateValidator } from './validators/task.validator';
+import { focusSessionRangeValidator } from './validators/focus-session.validator';
 import { labelUpdateValidator } from './validators/label.validator';
 import { assertValid } from './validators/assert-valid';
 import { Hash } from './encryption/hash';
@@ -16,6 +17,7 @@ export {
   taskUpdateValidator,
   taskTimeValidator,
   labelUpdateValidator,
+  focusSessionRangeValidator,
   assertValid,
   JWTToken,
 };

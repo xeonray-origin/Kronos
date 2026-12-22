@@ -23,7 +23,10 @@ const mockTaskDAO: ITaskDAO = {
   logTime: jest.fn(),
 };
 
-const mockFocusSessionDAO: IFocusSessionDAO = { create: jest.fn() };
+const mockFocusSessionDAO: IFocusSessionDAO = {
+  create: jest.fn(),
+  findByUserIdInRange: jest.fn(),
+};
 
 const mockValidator: IValidator<ITaskTimeInput> = { validate: jest.fn() };
 

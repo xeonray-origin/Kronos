@@ -10,7 +10,7 @@ import {
 import { ISessionDAO, SessionInfo } from './auth.interface';
 import { ITaskDAO, ITaskTimeInput } from './task.interface';
 import { ILabelDAO } from './label.interface';
-import { IFocusSessionDAO } from './focus-session.interface';
+import { IFocusSessionDAO, IFocusSessionRangeInput } from './focus-session.interface';
 
 export type {
   IAction,
@@ -31,4 +31,5 @@ export type {
   ITaskTimeInput,
   ILabelDAO,
   IFocusSessionDAO,
+  IFocusSessionRangeInput,
 };
