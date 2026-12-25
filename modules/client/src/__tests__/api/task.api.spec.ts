@@ -1,4 +1,4 @@
-import { createTask, deleteTask, getTasks, updateTask } from '@/api/task.api';
+import { createTask, deleteTask, getTasks, logTime, updateTask } from '@/api/task.api';
 import client from '@/api/client';
 import { TaskStatus } from '@/types';
 
@@ -80,5 +80,18 @@ describe('deleteTask', () => {
     (client.delete as jest.Mock).mockRejectedValue(new Error('Network error'));
 
     await expect(deleteTask('4')).rejects.toThrow('Network error');
+  });
+});
+
+describe('logTime', () => {
+  it('posts the duration to /task/log-time/:id and maps _id onto id', async () => {
+    (client.post as jest.Mock).mockResolvedValue({
+      data: { _id: '5', timeSpentSeconds: 1500 },
+    });
+
+    const result = await logTime('5', 1500);
+
+    expect(client.post).toHaveBeenCalledWith('/task/log-time/5', { durationSeconds: 1500 });
+    expect(result).toEqual({ id: '5', timeSpentSeconds: 1500 });
   });
 });

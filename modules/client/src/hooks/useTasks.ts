@@ -83,6 +83,15 @@ export function useTasks() {
     }
   };
 
+  const logTime = async (id: string, durationSeconds: number) => {
+    try {
+      const updated = await taskApi.logTime(id, durationSeconds);
+      dispatch(taskActions.updateTask(updated));
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
   const settleDelete = (id: string) => {
     pendingRef.current.delete(id);
     setPendingDeletes((current) => current.filter((pending) => pending.id !== id));
@@ -129,6 +138,7 @@ export function useTasks() {
     createTask,
     toggleTaskStatus,
     editTask,
+    logTime,
     deleteTask,
     undoDelete,
     pendingDeletes,

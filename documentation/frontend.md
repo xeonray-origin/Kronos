@@ -80,7 +80,8 @@ src/
 │       └── index.ts
 │
 ├── hooks/
-│   └── useTasks.ts         # Selects task state + exposes fetchTasks() (api → dispatch)
+│   ├── useTasks.ts         # Selects task state + exposes fetchTasks(), logTime(), … (api → dispatch)
+│   └── useFocusTimer.ts    # Countdown state, task binding, session-end callback
 │
 ├── layouts/                # Route-level containers
 │   ├── authentication.tsx  # AuthLayout — toggles LoginForm / SignupForm
@@ -100,7 +101,7 @@ src/
 │   ├── task/               # Single task row (priority, labels, due date, progress, flag)
 │   ├── task-list/          # Groups tasks by status: todo | in-progress | done
 │   ├── create-task-modal/  # Dialog-based form for creating a task
-│   ├── timer/              # Pomodoro-style countdown timer
+│   ├── timer/              # Presentational countdown timer, driven by useFocusTimer
 │   └── index.ts            # Barrel re-export of all feature components
 │
 ├── types/
@@ -118,6 +119,10 @@ src/
 > Tests live in `src/__tests__/**` mirroring `src/` (e.g. `store/auth.slice.spec.ts`,
 > `api/client.spec.ts`, `hooks/useTasks.spec.ts`), with a few co-located exceptions such as
 > `components/topbar/__tests__/topbar.spec.tsx` and `components/session/__tests__/*.spec.tsx`.
+
+## Focus sessions
+
+`AppLayout` wires `useFocusTimer({ onSessionEnd: logTime })`. **Start focus** on `TimerTaskCard` binds the timer to that task. A session is logged on completion, or when stopped (Clear, or starting another task) after more than 1 minute; pausing does not log. `useTasks().logTime` posts to `/task/log-time/:id` and stores the returned task. A session in progress is lost on reload.
 
 ## Routing & session guards
 

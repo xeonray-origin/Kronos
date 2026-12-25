@@ -1,4 +1,3 @@
-import { useState, useEffect } from 'react';
 import { Play, Pause, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/base/button';
 import { cn } from '@/lib/utils';
@@ -12,38 +11,15 @@ function formatTime(seconds: number): string {
   return `${m}:${s}`;
 }
 
-export function Timer({ initialMinutes = 25, label = 'FOCUS' }: TimerProps) {
-  const [timeLeft, setTimeLeft] = useState(initialMinutes * 60);
-  const [isRunning, setIsRunning] = useState(false);
-
-  useEffect(() => {
-    if (!isRunning) return;
-    const id = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          setIsRunning(false);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(id);
-  }, [isRunning]);
-
-  function handleStart() {
-    if (timeLeft === 0) return;
-    setIsRunning(true);
-  }
-
-  function handlePause() {
-    setIsRunning(false);
-  }
-
-  function handleClear() {
-    setIsRunning(false);
-    setTimeLeft(initialMinutes * 60);
-  }
-
+export function Timer({
+  timeLeft,
+  isRunning,
+  label = 'FOCUS',
+  taskTitle,
+  onStart,
+  onPause,
+  onClear,
+}: TimerProps) {
   return (
     <div className={cn('flex flex-col items-center gap-6')}>
       <div
@@ -57,13 +33,16 @@ export function Timer({ initialMinutes = 25, label = 'FOCUS' }: TimerProps) {
           {label}
         </span>
       </div>
+      {taskTitle && (
+        <p className="max-w-64 truncate text-sm text-muted-foreground">Focusing on: {taskTitle}</p>
+      )}
       <div className="flex w-full max-w-64 gap-2">
         {isRunning ? (
           <Button
             variant="destructive"
             size="lg"
             className="flex-1 gap-2 rounded-full bg-destructive text-white hover:bg-destructive/90"
-            onClick={handlePause}
+            onClick={onPause}
           >
             <Pause />
             Pause
@@ -73,18 +52,13 @@ export function Timer({ initialMinutes = 25, label = 'FOCUS' }: TimerProps) {
             variant="destructive"
             size="lg"
             className="flex-1 gap-2 rounded-full bg-destructive text-white hover:bg-destructive/90"
-            onClick={handleStart}
+            onClick={onStart}
           >
             <Play />
             Start
           </Button>
         )}
-        <Button
-          variant="outline"
-          size="lg"
-          className="flex-1 gap-2 rounded-full"
-          onClick={handleClear}
-        >
+        <Button variant="outline" size="lg" className="flex-1 gap-2 rounded-full" onClick={onClear}>
           <RotateCcw />
           Clear
         </Button>

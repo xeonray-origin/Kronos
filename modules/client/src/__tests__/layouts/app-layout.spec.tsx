@@ -22,6 +22,7 @@ let mockActiveLabel: string | null = null;
 const mockDeleteTask = jest.fn();
 const mockEditTask = jest.fn().mockResolvedValue(undefined);
 const mockUndoDelete = jest.fn();
+const mockLogTime = jest.fn();
 let mockPendingDeletes: { id: string; title: string }[] = [];
 
 jest.mock('@/hooks/useTasks', () => ({
@@ -33,6 +34,7 @@ jest.mock('@/hooks/useTasks', () => ({
     fetchTasks: jest.fn(),
     toggleTaskStatus: jest.fn(),
     editTask: mockEditTask,
+    logTime: mockLogTime,
     deleteTask: mockDeleteTask,
     undoDelete: mockUndoDelete,
     pendingDeletes: mockPendingDeletes,
@@ -181,6 +183,26 @@ describe('AppLayout', () => {
 
     expect(screen.getByText('Review pull request #482')).toBeInTheDocument();
     expect(screen.queryByText('Fix flaky test')).not.toBeInTheDocument();
+  });
+});
+
+describe('AppLayout focus session', () => {
+  afterEach(() => jest.useRealTimers());
+
+  it('binds the timer to the task started from its card and logs the finished session', () => {
+    jest.useFakeTimers();
+    mockTasks = [MOCK_TASK];
+    render(<AppLayout />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle task timer card' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start focus' }));
+    expect(screen.getByText(`Focusing on: ${MOCK_TASK.title}`)).toBeInTheDocument();
+
+    act(() => {
+      jest.advanceTimersByTime(25 * 60 * 1000);
+    });
+
+    expect(mockLogTime).toHaveBeenCalledWith('1', 1500);
   });
 });
 

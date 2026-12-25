@@ -30,4 +30,5 @@ export interface ITask {
   dueDate?: string;
   labels?: string[];
   priority?: TaskPriority;
+  timeSpentSeconds?: number;
 }

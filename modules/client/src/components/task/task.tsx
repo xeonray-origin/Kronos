@@ -2,6 +2,7 @@ import { CalendarIcon, CheckIcon, ClockIcon, FlagIcon, Trash2Icon } from 'lucide
 import { Badge } from '@/components/base/badge';
 import { cn } from '@/lib/utils';
 import { formatDueDate } from '@/lib/dates';
+import { formatTimeSpent } from '@/lib/time';
 import { labelColor } from '@/lib/labels';
 import { TaskStatus } from '@/types';
 import type { TaskProps } from '@/types';
@@ -28,6 +29,7 @@ export function Task({
   labels,
   priority,
   status,
+  timeSpentSeconds = 0,
   handleTimer: showTimer,
   onToggleStatus,
   onDelete,
@@ -35,7 +37,8 @@ export function Task({
 }: TaskProps) {
   const done = status === TaskStatus.DONE;
   const hasLabels = labels !== undefined && labels.length > 0;
-  const hasRight = dueDate || hasLabels || priority || showTimer;
+  const hasTimeSpent = timeSpentSeconds >= 60;
+  const hasRight = dueDate || hasLabels || priority || hasTimeSpent || showTimer;
 
   return (
     <div className="flex items-center gap-3 px-4 py-3 hover:bg-muted/30 transition-colors">
@@ -97,6 +100,11 @@ export function Task({
             <span className="flex items-center gap-1 text-xs text-destructive">
               <CalendarIcon className="h-3 w-3" />
               {formatDueDate(dueDate)}
+            </span>
+          )}
+          {hasTimeSpent && (
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {formatTimeSpent(timeSpentSeconds)}
             </span>
           )}
           {showTimer && id && (

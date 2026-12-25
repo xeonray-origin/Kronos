@@ -14,8 +14,13 @@ export interface TopbarProps {
 }
 
 export interface TimerProps {
-  initialMinutes?: number;
+  timeLeft: number;
+  isRunning: boolean;
   label?: string;
+  taskTitle?: string;
+  onStart: () => void;
+  onPause: () => void;
+  onClear: () => void;
 }
 
 export interface NavLink {
@@ -77,5 +82,8 @@ export interface UndoToastProps {
 
 export interface TimerTaskCardProps {
   task: ITask;
+  isRunning?: boolean;
+  isPaused?: boolean;
+  onStart: (taskId: string) => void;
   onClose: () => void;
 }

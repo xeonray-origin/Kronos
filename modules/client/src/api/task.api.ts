@@ -11,5 +11,10 @@ export const createTask = (input: CreateTaskInput) =>
 
 export const deleteTask = (id: string) => client.delete(`/task/delete/${id}`).then(() => undefined);
 
+export const logTime = (id: string, durationSeconds: number) =>
+  client
+    .post<ITaskResponse>(`/task/log-time/${id}`, { durationSeconds })
+    .then((response) => toTask(response.data));
+
 export const updateTask = (id: string, input: UpdateTaskInput) =>
   client.put<ITaskResponse>(`/task/update/${id}`, input).then((response) => toTask(response.data));

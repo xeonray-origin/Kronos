@@ -1,5 +1,20 @@
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { Timer } from '@/components/timer';
+import { useFocusTimer } from '@/hooks/useFocusTimer';
+
+function TimerHarness({ initialMinutes, label }: { initialMinutes?: number; label?: string }) {
+  const timer = useFocusTimer({ initialMinutes });
+  return (
+    <Timer
+      timeLeft={timer.timeLeft}
+      isRunning={timer.isRunning}
+      label={label}
+      onStart={timer.start}
+      onPause={timer.pause}
+      onClear={timer.clear}
+    />
+  );
+}
 
 describe('Timer', () => {
   beforeEach(() => {
@@ -11,20 +26,20 @@ describe('Timer', () => {
   });
 
   it('renders default time and label', () => {
-    render(<Timer />);
+    render(<TimerHarness />);
     expect(screen.getByText('25:00')).toBeInTheDocument();
     expect(screen.getByText('FOCUS')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /start/i })).toBeInTheDocument();
   });
 
   it('renders custom initialMinutes and label', () => {
-    render(<Timer initialMinutes={5} label="BREAK" />);
+    render(<TimerHarness initialMinutes={5} label="BREAK" />);
     expect(screen.getByText('05:00')).toBeInTheDocument();
     expect(screen.getByText('BREAK')).toBeInTheDocument();
   });
 
   it('starts countdown when Start is clicked', () => {
-    render(<Timer />);
+    render(<TimerHarness />);
     fireEvent.click(screen.getByRole('button', { name: /start/i }));
     act(() => {
       jest.advanceTimersByTime(3000);
@@ -34,7 +49,7 @@ describe('Timer', () => {
   });
 
   it('stops countdown when Pause is clicked', () => {
-    render(<Timer />);
+    render(<TimerHarness />);
     fireEvent.click(screen.getByRole('button', { name: /start/i }));
     act(() => {
       jest.advanceTimersByTime(2000);
@@ -47,7 +62,7 @@ describe('Timer', () => {
   });
 
   it('stops at 00:00 and clicking Start again is a no-op', () => {
-    render(<Timer initialMinutes={1} />);
+    render(<TimerHarness initialMinutes={1} />);
     fireEvent.click(screen.getByRole('button', { name: /start/i }));
     act(() => {
       jest.advanceTimersByTime(61000);
@@ -61,19 +76,19 @@ describe('Timer', () => {
   });
 
   it('renders a Clear button alongside Start', () => {
-    render(<Timer />);
+    render(<TimerHarness />);
     expect(screen.getByRole('button', { name: /clear/i })).toBeInTheDocument();
   });
 
   it('resets to the initial time when Clear is clicked while idle', () => {
-    render(<Timer initialMinutes={5} />);
+    render(<TimerHarness initialMinutes={5} />);
     fireEvent.click(screen.getByRole('button', { name: /clear/i }));
     expect(screen.getByText('05:00')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /start/i })).toBeInTheDocument();
   });
 
   it('stops the countdown and resets to the initial time when Clear is clicked while running', () => {
-    render(<Timer initialMinutes={5} />);
+    render(<TimerHarness initialMinutes={5} />);
     fireEvent.click(screen.getByRole('button', { name: /start/i }));
     act(() => {
       jest.advanceTimersByTime(3000);
@@ -88,7 +103,7 @@ describe('Timer', () => {
   });
 
   it('resets to the initial time when Clear is clicked after the timer reaches 00:00', () => {
-    render(<Timer initialMinutes={1} />);
+    render(<TimerHarness initialMinutes={1} />);
     fireEvent.click(screen.getByRole('button', { name: /start/i }));
     act(() => {
       jest.advanceTimersByTime(61000);

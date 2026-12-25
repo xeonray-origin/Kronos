@@ -8,7 +8,7 @@ import { TaskStatus, type ITasksState } from '@/types';
 import { useTasks, DELETE_UNDO_MS } from '@/hooks/useTasks';
 
 jest.mock('@/api/task.api');
-import { createTask, deleteTask, getTasks, updateTask } from '@/api/task.api';
+import { createTask, deleteTask, getTasks, logTime, updateTask } from '@/api/task.api';
 
 const MOCK_TASK = { id: '1', title: 'Task', userId: 'u1', status: TaskStatus.BACKLOG };
 const DONE_TASK = { id: '9', title: 'Done', userId: 'u1', status: TaskStatus.DONE };
@@ -160,6 +160,36 @@ describe('useTasks', () => {
 
     expect(updateTask).not.toHaveBeenCalled();
     expect(result.current.tasks).toEqual([MOCK_TASK]);
+  });
+
+  describe('logTime', () => {
+    it('stores the task returned with its new time spent', async () => {
+      const updated = { ...MOCK_TASK, timeSpentSeconds: 1500 };
+      (logTime as jest.Mock).mockResolvedValue(updated);
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: makeWrapper({ items: [MOCK_TASK] }),
+      });
+
+      await act(async () => {
+        await result.current.logTime('1', 1500);
+      });
+
+      expect(logTime).toHaveBeenCalledWith('1', 1500);
+      expect(result.current.tasks).toEqual([updated]);
+    });
+
+    it('leaves the store untouched when logging fails', async () => {
+      (logTime as jest.Mock).mockRejectedValue(new Error('Network error'));
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: makeWrapper({ items: [MOCK_TASK] }),
+      });
+
+      await act(async () => {
+        await result.current.logTime('1', 1500);
+      });
+
+      expect(result.current.tasks).toEqual([MOCK_TASK]);
+    });
   });
 
   describe('editTask', () => {

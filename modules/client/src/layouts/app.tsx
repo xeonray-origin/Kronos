@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CreateTaskModal, Sidebar, TaskList, Timer, TimerTaskCard, UndoToast } from '@/components';
 import { useTasks } from '@/hooks/useTasks';
+import { useFocusTimer } from '@/hooks/useFocusTimer';
 import { useSidebar } from '@/hooks/useSidebar';
 import type { ITask } from '@/types';
 
@@ -12,11 +13,13 @@ export default function AppLayout() {
     fetchTasks,
     toggleTaskStatus,
     editTask,
+    logTime,
     deleteTask,
     undoDelete,
     pendingDeletes,
   } = useTasks();
   const { isSidebarOpen, closeSidebar } = useSidebar();
+  const timer = useFocusTimer({ onSessionEnd: logTime });
   const [selectedTaskId, setSelectedTaskId] = useState<string | undefined>(undefined);
 
   const [editingTaskId, setEditingTaskId] = useState<string | undefined>(undefined);
@@ -28,6 +31,9 @@ export default function AppLayout() {
   const selectedTask: ITask | undefined = tasks.find((t) => t.id === selectedTaskId);
 
   const editingTask = tasks.find((t) => t.id === editingTaskId);
+
+  const focusedTask = tasks.find((t) => t.id === timer.taskId);
+  const isSelectedFocused = selectedTask !== undefined && selectedTask.id === timer.taskId;
 
   function handleSelectTimerTask(taskId: string) {
     setSelectedTaskId((current) => (current === taskId ? undefined : taskId));
@@ -57,9 +63,22 @@ export default function AppLayout() {
       border min-w-sm pl-2 pt-5 justify-center mx-auto"
       >
         <div className="flex flex-col gap-6">
-          <Timer />
+          <Timer
+            timeLeft={timer.timeLeft}
+            isRunning={timer.isRunning}
+            taskTitle={focusedTask?.title}
+            onStart={timer.start}
+            onPause={timer.pause}
+            onClear={timer.clear}
+          />
           {selectedTask && (
-            <TimerTaskCard task={selectedTask} onClose={() => setSelectedTaskId(undefined)} />
+            <TimerTaskCard
+              task={selectedTask}
+              isRunning={isSelectedFocused && timer.isRunning}
+              isPaused={isSelectedFocused && !timer.isRunning}
+              onStart={timer.startTask}
+              onClose={() => setSelectedTaskId(undefined)}
+            />
           )}
         </div>
       </div>

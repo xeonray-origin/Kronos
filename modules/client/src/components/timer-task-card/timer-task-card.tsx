@@ -1,4 +1,4 @@
-import { XIcon } from 'lucide-react';
+import { PlayIcon, XIcon } from 'lucide-react';
 import {
   Button,
   Card,
@@ -8,9 +8,12 @@ import {
   CardAction,
   CardContent,
 } from '@/components/base';
+import { formatTimeSpent } from '@/lib/time';
 import type { TimerTaskCardProps } from '@/types';
 
-export function TimerTaskCard({ task, onClose }: TimerTaskCardProps) {
+export function TimerTaskCard({ task, isRunning, isPaused, onStart, onClose }: TimerTaskCardProps) {
+  const action = isRunning ? 'Focusing' : isPaused ? 'Resume focus' : 'Start focus';
+
   return (
     <Card className="w-full">
       <CardHeader>
@@ -23,6 +26,13 @@ export function TimerTaskCard({ task, onClose }: TimerTaskCardProps) {
         </CardAction>
       </CardHeader>
       <CardContent>
+        <p className="text-sm text-muted-foreground mb-3">
+          Time spent: {formatTimeSpent(task.timeSpentSeconds ?? 0)}
+        </p>
+        <Button className="w-full mb-4" disabled={isRunning} onClick={() => onStart(task.id!)}>
+          <PlayIcon />
+          {action}
+        </Button>
         <p className="text-sm font-medium text-foreground mb-1">Sub-tasks</p>
         <p className="text-sm text-muted-foreground">No sub-tasks yet</p>
       </CardContent>
